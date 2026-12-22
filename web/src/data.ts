@@ -1,7 +1,8 @@
-/** Фиктивные данные NovaSkill — июнь–август 2024 (из ТЗ LENIVINS.AI) */
+export type PeriodId = "june" | "july" | "august"
+
 export const PERIODS = {
   june: {
-    id: "june",
+    id: "june" as const,
     label: "Июнь",
     warmPerDay: 92,
     hotPerDay: 9,
@@ -10,7 +11,7 @@ export const PERIODS = {
     peakHotPerDay: 52,
   },
   july: {
-    id: "july",
+    id: "july" as const,
     label: "Июль",
     warmPerDay: 127,
     hotPerDay: 14,
@@ -19,7 +20,7 @@ export const PERIODS = {
     peakHotPerDay: 68,
   },
   august: {
-    id: "august",
+    id: "august" as const,
     label: "Август",
     warmPerDay: 176,
     hotPerDay: 18,
@@ -28,31 +29,23 @@ export const PERIODS = {
     peakHotPerDay: 86,
     warmToHotRatio: 9.8,
   },
-};
+}
 
 export const TIMING = {
   eveningShare: 0.64,
   eveningWindow: "18:30–22:30",
   workDaysPerWeek: 7,
   peakLaunchDays: 2,
-};
+}
 
-export const OUTSOURCE_TEAM = {
-  managersTotal: 12,
-  managersPerShiftAvg: 9.2,
-  callAttemptsPerManager: 96,
-  messagesPerManager: 118,
-  phoneMinutesPerDay: 128,
-  loggedHoursPerDay: 6.2,
-};
+export const OUTSOURCE_TEAM = { managersPerShiftAvg: 9.2 }
 
 export const SPEED = {
   medianFirstTouch: "8 ч 40 мин",
-  medianFirstTouchMinutes: 520,
   within15minPct: 6,
   within3hPct: 34,
   automationFirstPct: 65,
-};
+}
 
 export const FUNNEL = {
   warm: [
@@ -65,15 +58,19 @@ export const FUNNEL = {
     { stage: "Оформили заказ или внесли деньги", count: 61 },
     { stage: "Полностью оплатили за 14 дней", count: 43 },
   ],
-};
+}
 
 export const STAFF_ASSUMPTIONS = {
   usefulHoursPerDay: 48,
   usefulHoursPerManagerShift: 7,
-  deptDaysPerWeek: 7,
-  managerShiftsPerWeek: 6,
   schedule52Days: 5,
   schedule52WeekDays: 7,
   reservePct: 0.18,
   peakMultiplier: 1.15,
-};
+}
+
+export const TREND_ROWS = [
+  { month: "Июнь", warm: PERIODS.june.warmPerDay, hot: PERIODS.june.hotPerDay },
+  { month: "Июль", warm: PERIODS.july.warmPerDay, hot: PERIODS.july.hotPerDay },
+  { month: "Август", warm: PERIODS.august.warmPerDay, hot: PERIODS.august.hotPerDay },
+]
