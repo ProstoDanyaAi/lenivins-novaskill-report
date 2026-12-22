@@ -1,16 +1,18 @@
 # Задача 2 · Google Таблица (что отправить)
 
-В блоке **«Что отправить»** в ТЗ LENIVINS просят не только ссылку в анкете, но и **Google Таблицу** со сводкой. Сделайте так:
+В блоке **«Что отправить»** в ТЗ LENIVINS просят не только ссылку в анкете, но и **Google Таблицу** со сводкой.
 
-## 1. Создайте таблицу
+## Готовая таблица
 
-1. [Google Sheets](https://sheets.google.com) → **Пустая таблица**.
-2. Название: `LENIVINS test — Брантов Даниил`.
-3. Доступ: **«Просмотр по ссылке»** (или «Редактор» для HR, если попросят).
+**Ссылка для анкеты:**
 
-## 2. Лист «Сдача тестового» (первая вкладка)
+https://docs.google.com/spreadsheets/d/1pPMyMnzsp8gEB3ZCvucgCr4PUE2UQ9dApWPoqdilIy0/edit?usp=sharing
 
-Скопируйте таблицу ниже или импортируйте файл `submission/sheet-lenivins.csv`.
+Убедитесь, что доступ **«Просмотр по ссылке»** (или «Редактор» для HR).
+
+## Шаблон полей (если дублируете на новый лист)
+
+Импорт: `submission/sheet-lenivins.csv`
 
 | Поле | Значение |
 |------|----------|
@@ -18,22 +20,21 @@
 | Лендинг (живая ссылка) | https://prostodanyaai.github.io/lenivins-novaskill-report/ |
 | Telegram-бот | https://t.me/iloyoubotBot |
 | Исходный код | https://github.com/ProstoDanyaAi/lenivins-novaskill-report |
+| Google Таблица | https://docs.google.com/spreadsheets/d/1pPMyMnzsp8gEB3ZCvucgCr4PUE2UQ9dApWPoqdilIy0/edit?usp=sharing |
 | Краткий вывод (2–4 предложения) | *(см. README.md в репозитории)* |
 | Затраченное время | **【честно, часы】** |
-| AI / инструменты | Cursor, shadcn/ui, Vite, Recharts, Motion; сверка цифр с Google Doc вручную |
+| AI / инструменты | Cursor, shadcn/ui, Vite, Recharts, Motion; чек-лист artur2k на лендинге |
 | Telegram автора | https://t.me/prosto_danya_ru |
 | Резюме | **【ссылка на PDF в Google Drive или hh】** |
 
-## 3. Ссылку на таблицу
-
-Вставьте в анкету hh **вместе** с ссылкой на лендинг и бота, например:
+## Текст для поля «Ссылки» в hh
 
 ```
 Лендинг: https://prostodanyaai.github.io/lenivins-novaskill-report/
 Бот: https://t.me/iloyoubotBot
-Сводка (Google Sheets): https://docs.google.com/spreadsheets/d/ВАШ_ID/edit?usp=sharing
+Сводка (Google Sheets): https://docs.google.com/spreadsheets/d/1pPMyMnzsp8gEB3ZCvucgCr4PUE2UQ9dApWPoqdilIy0/edit?usp=sharing
 ```
 
-## 4. Сценарий проверки бота
+## Сценарий проверки бота
 
 `/start` → спросить «сколько штата» → «воронка» → «аутсорс».

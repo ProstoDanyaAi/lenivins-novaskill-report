@@ -9,7 +9,7 @@
 - **Лендинг:** https://prostodanyaai.github.io/lenivins-novaskill-report/
 - **Бот:** https://t.me/iloyoubotBot (сценарий: `/start` → «штат» / «воронка»)
 - **Код:** https://github.com/ProstoDanyaAi/lenivins-novaskill-report
-- **Google Таблица:** см. `submission/TASK2_GOOGLE_SHEET.md` и импорт `submission/sheet-lenivins.csv`
+- **Google Таблица:** https://docs.google.com/spreadsheets/d/1pPMyMnzsp8gEB3ZCvucgCr4PUE2UQ9dApWPoqdilIy0/edit?usp=sharing
 
 ---
 

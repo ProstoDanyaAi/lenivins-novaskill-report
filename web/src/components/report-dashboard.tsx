@@ -45,6 +45,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Progress } from "@/components/ui/progress"
+import {
+  shiftStatusAccentClass,
+  shiftStatusBadgeClass,
+  shiftStatusProgressClass,
+} from "@/lib/shift-status"
+import { cn } from "@/lib/utils"
 import { Separator } from "@/components/ui/separator"
 import { Slider } from "@/components/ui/slider"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -96,7 +102,10 @@ export function ReportDashboard() {
   const loadPct = Math.min(100, (status.ratio ?? 1) * 100)
 
   return (
-    <div className="mx-auto w-full max-w-[min(1280px,100%-1.5rem)] px-3 pb-24 pt-6 sm:px-6 md:pt-10">
+    <main
+      id="main"
+      className="mx-auto w-full max-w-[min(1280px,100%-1.5rem)] px-3 pb-24 pt-6 sm:px-6 md:pt-10"
+    >
       <header className="mb-8 flex flex-col gap-4 md:mb-10">
         <Badge variant="secondary" className="w-fit">
           NovaSkill · EdTech · июнь–август 2024
@@ -361,18 +370,24 @@ export function ReportDashboard() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted-foreground text-sm">Статус</span>
               <Badge
-                variant={
-                  status.status === "deficit"
-                    ? "destructive"
-                    : status.status === "reserve"
-                      ? "secondary"
-                      : "outline"
-                }
+                variant={status.status === "deficit" ? "destructive" : "outline"}
+                className={cn(shiftStatusBadgeClass(status.status))}
               >
                 {status.label}
               </Badge>
+              <span
+                className={cn(
+                  "text-xs font-medium tabular-nums",
+                  shiftStatusAccentClass(status.status),
+                )}
+              >
+                {loadPct.toFixed(0)}% нагрузки
+              </span>
             </div>
-            <Progress value={loadPct} className="h-2" />
+            <Progress
+              value={loadPct}
+              className={cn("h-2", shiftStatusProgressClass(status.status))}
+            />
             <p className="text-muted-foreground text-sm">{status.detail}</p>
             {status.status === "deficit" && (
               <p className="flex items-start gap-2 text-sm">
@@ -380,10 +395,25 @@ export function ReportDashboard() {
                 Нагрузка выше нормы 48 ч полезной работы.
               </p>
             )}
+            {status.status === "balance" && (
+              <p className="flex items-start gap-2 text-sm text-emerald-200/90">
+                <TrendingUpIcon
+                  data-icon="inline-start"
+                  className="mt-0.5 text-emerald-400"
+                />
+                Оптимальное покрытие суточной нормы без лишнего резерва.
+              </p>
+            )}
+            {status.status === "reserve" && (
+              <p className="flex items-start gap-2 text-sm text-violet-200/90">
+                <UsersIcon data-icon="inline-start" className="mt-0.5 text-violet-400" />
+                Запас мощности на пики эфиров и отпуска.
+              </p>
+            )}
           </CardContent>
         </Card>
       </motion.div>
-    </div>
+    </main>
   )
 }
 

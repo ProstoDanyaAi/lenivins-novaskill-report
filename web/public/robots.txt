@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://prostodanyaai.github.io/lenivins-novaskill-report/sitemap.xml
