@@ -1,0 +1,10 @@
+# Webhook + закрытые файлы
+<Files "config.php">
+  Require all denied
+</Files>
+
+<FilesMatch "^(config\.php)$">
+  Require all denied
+</FilesMatch>
+
+AddType application/x-httpd-php .php

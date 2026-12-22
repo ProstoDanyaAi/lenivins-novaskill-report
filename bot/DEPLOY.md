@@ -5,7 +5,29 @@ https://prostodanyaai.github.io/lenivins-novaskill-report/
 
 **Telegram-бот** на Pages «приклеить» нельзя — нужен всегда включённый сервер. Лендинг уже ссылается на [@iloyoubotBot](https://t.me/iloyoubotBot); после деплоя бот работает независимо от вашего компьютера.
 
-## Рекомендуется: Render (бесплатный тариф)
+## Прод: wallrush.rf.gd (PHP webhook, InfinityFree)
+
+Бот развёрнут как **webhook** (не polling):
+
+- **URL:** https://wallrush.rf.gd/api/novaskill/telegram.php  
+- **Health:** GET на этот же URL → `{"ok":true,"service":"novaskill-telegram-bot",...}`
+
+Из корня репозитория (нужны `bot/.env` и проект wallrush с FTP в `~/Рабочий стол/job/projects/wallrush/.env`):
+
+```bash
+python3 scripts/deploy-bot-wallrush.py
+python3 scripts/test-bot-wallrush.py
+```
+
+Скрипт копирует `deploy/wallrush-novaskill-bot/` на FTP, собирает `config.php` из `bot/.env`, вызывает `setWebhook`.
+
+Важно:
+
+- Один активный webhook на токен — не держите параллельно Render и wallrush на том же боте.
+- `WEBHOOK_SECRET` в `bot/.env` должен совпадать с серверным `config.php` (при первом деплое сгенерирован — можно дописать в `.env`).
+- Дедуп: файл `data/dedupe.json` на хостинге + Apps Script с `LockService` (см. `submission/google-apps-script-emails.gs`).
+
+## Альтернатива: Render (бесплатный тариф)
 
 1. Аккаунт на [render.com](https://render.com), подключить GitHub `ProstoDanyaAi/lenivins-novaskill-report`.
 2. **New → Blueprint** → указать репозиторий (файл `render.yaml` в корне).
