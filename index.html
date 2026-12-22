@@ -38,7 +38,7 @@
     </header>
 
     <main id="main" class="layout">
-      <section class="block card" aria-labelledby="kpi-title">
+      <section class="block card span-2" aria-labelledby="kpi-title">
         <div class="block-head">
           <h2 id="kpi-title">Динамика потока</h2>
           <div class="seg" role="tablist" aria-label="Период">
@@ -124,7 +124,7 @@
         <p class="funnel-footer">До полной оплаты за 14 дней: <strong id="funnel-paid">7</strong> из 100</p>
       </section>
 
-      <section class="block card" aria-labelledby="scenario-title">
+      <section class="block card span-2" aria-labelledby="scenario-title">
         <h2 id="scenario-title">Сценарий нагрузки на смену</h2>
         <p class="sub">
           Менеджеров на смене: <strong id="scenario-managers">9,2</strong> · полезных часов на человека:
@@ -165,6 +165,10 @@
 
     <footer class="site-footer">
       <p>Тестовое задание LENIVINS.AI · Product Builder · данные условные</p>
+      <p>
+        Telegram-бот:
+        <a href="https://t.me/iloyoubotBot" target="_blank" rel="noopener">@iloyoubotBot</a>
+      </p>
     </footer>
 
     <dialog id="reco-dialog" class="modal" aria-labelledby="modal-title">
@@ -192,8 +196,18 @@
           </div>
         </div>
         <form id="chat-form" class="chat-form">
-          <input type="text" id="chat-input" placeholder="Ваш вопрос…" autocomplete="off" />
-          <button type="submit" class="btn btn-primary">Отправить</button>
+          <input
+            type="text"
+            id="chat-input"
+            placeholder="Спросите про штат или воронку…"
+            autocomplete="off"
+            enterkeyhint="send"
+          />
+          <button type="submit" class="chat-send" aria-label="Отправить">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
         </form>
       </div>
     </div>

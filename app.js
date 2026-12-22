@@ -284,8 +284,12 @@ function wireChat() {
     );
   });
 
-  $("#chat-widget-toggle").addEventListener("click", () => {
-    $("#chat-widget").classList.toggle("open");
+  const widget = $("#chat-widget");
+  const toggle = $("#chat-widget-toggle");
+  toggle.addEventListener("click", () => {
+    const open = widget.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", String(open));
+    if (open) $("#chat-input").focus();
   });
 }
 
