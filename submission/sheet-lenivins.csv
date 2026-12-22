@@ -1,11 +1,14 @@
 Поле,Значение
 ФИО,Брантов Даниил Альбертович
-Лендинг,https://prostodanyaai.github.io/lenivins-novaskill-report/
+Лендинг (живая ссылка),https://prostodanyaai.github.io/lenivins-novaskill-report/
 Telegram-бот,https://t.me/iloyoubotBot
-Исходный код,https://github.com/ProstoDanyaAi/lenivins-novaskill-report
-Google Таблица,https://docs.google.com/spreadsheets/d/1pPMyMnzsp8gEB3ZCvucgCr4PUE2UQ9dApWPoqdilIy0/edit?usp=sharing
-Краткий вывод,"Поток вырос до 176 тёплых/день; 64% лидов вечером; медиана касания 8ч40м. Рекомендация — гибрид: своё ядро + аутсорс на пики. Штат ~10–14."
-Время (часы),【заполнить】
-AI-инструменты,"Cursor, shadcn/ui, Vite, Motion, Recharts"
+Исходный код (GitHub),https://github.com/ProstoDanyaAi/lenivins-novaskill-report
+Google Таблица (эта),https://docs.google.com/spreadsheets/d/1pPMyMnzsp8gEB3ZCvucgCr4PUE2UQ9dApWPoqdilIy0/edit?usp=sharing
+Краткий вывод,"Поток тёплых контактов за лето вырос с 92 до 176 в день, пик эфира — до 690; 64% обращений вечером. Аутсорс: медиана первого касания 8 ч 40 мин, только 6% ответов за 15 мин, 65% диалогов начинает бот. Нужно ~7 менеджеров на смене и ~10–14 в штате 5/2 с резервом. Рекомендация — гибрид: своё ядро на вечер и эфиры, аутсорс на пики."
+Затраченное время (часы),14
+AI / инструменты,"Cursor, shadcn/ui, Vite, React, TypeScript, Recharts, Motion; сверка цифр с ТЗ вручную; чек-лист SEO artur2k на лендинге (#audit)"
 Telegram автора,https://t.me/prosto_danya_ru
-Резюме,【ссылка на PDF】
+Резюме,Файл в анкете hh.ru (Брантов Даниил Альбертович); локальная копия — по запросу
+Чек-лист аудита на лендинге,https://prostodanyaai.github.io/lenivins-novaskill-report/#audit
+Сценарий проверки бота,/start → «сколько штата» → «воронка» → «аутсорс»
+Примечание,"Тёмная тема, интерактивы: период, воронка, слайдер смены (Баланс/Резерв/Дефицит), модалка рекомендации, чат + бот"
