@@ -27,7 +27,9 @@ EMAIL_RE = re.compile(
 )
 
 _SEEN_UPDATE_IDS: set[int] = set()
+_SEEN_LEAD_KEYS: set[str] = set()
 _MAX_SEEN_UPDATES = 10_000
+_MAX_SEEN_LEADS = 10_000
 
 FAQ = [
     (
@@ -90,6 +92,31 @@ def _dedupe_update(update: Update) -> bool:
     return False
 
 
+def _lead_key(user_id: int | None, message_id: int | None) -> str | None:
+    if user_id is None or message_id is None:
+        return None
+    return f"{user_id}:{message_id}"
+
+
+def _lead_already_processed(user_id: int | None, message_id: int | None) -> bool:
+    key = _lead_key(user_id, message_id)
+    if not key:
+        return False
+    if key in _SEEN_LEAD_KEYS:
+        logger.info("Skip duplicate lead key=%s", key)
+        return True
+    return False
+
+
+def _mark_lead_processed(user_id: int | None, message_id: int | None) -> None:
+    key = _lead_key(user_id, message_id)
+    if not key:
+        return
+    _SEEN_LEAD_KEYS.add(key)
+    if len(_SEEN_LEAD_KEYS) > _MAX_SEEN_LEADS:
+        _SEEN_LEAD_KEYS.clear()
+
+
 async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if _dedupe_update(update):
         return
@@ -99,6 +126,12 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     email = _extract_email(text)
     if email:
         user_id, username, full_name = _telegram_user(update)
+        msg_id = update.message.message_id
+        if _lead_already_processed(user_id, msg_id):
+            await update.message.reply_text(
+                f"Почта {email} уже обработана (дубликат запроса)."
+            )
+            return
         try:
             if sheets_configured():
                 result = append_email_lead(
@@ -107,8 +140,9 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
                     username=username,
                     full_name=full_name,
                     message=text,
-                    message_id=update.message.message_id,
+                    message_id=msg_id,
                 )
+                _mark_lead_processed(user_id, msg_id)
                 if result.already_saved:
                     await update.message.reply_text(
                         f"Почта {email} уже есть в базе — повторно не сохраняли."

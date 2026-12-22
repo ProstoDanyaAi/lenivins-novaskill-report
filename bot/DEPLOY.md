@@ -14,6 +14,8 @@ https://prostodanyaai.github.io/lenivins-novaskill-report/
    - `GOOGLE_SHEETS_WEBHOOK_URL` — ваш Apps Script `/exec`
 4. Deploy. Render выставит `RENDER_EXTERNAL_URL` — бот сам включит **webhook** (не polling).
 5. В Render → **Settings** → только **1 instance**, иначе возможны дубли записей в таблице.
+6. **Не запускайте** `python main.py` локально, пока бот на Render включён (два poller/webhook = дубли).
+7. В таблице: **Apps Script** → вставить актуальный `submission/google-apps-script-emails.gs` → **Deploy → New deployment** (иначе дедуп в таблице не работает).
 
 Проверка: написать боту в Telegram; в логах Render — `Mode: webhook`.
 

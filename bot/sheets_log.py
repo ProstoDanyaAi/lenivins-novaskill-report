@@ -65,8 +65,14 @@ def _append_via_webhook(
     url = _webhook_url()
     if not url:
         raise RuntimeError("GOOGLE_SHEETS_WEBHOOK_URL not set")
+    norm = _normalize_email(email)
+    lead_key = (
+        f"{user_id}:{message_id}"
+        if user_id is not None and message_id is not None
+        else None
+    )
     payload = {
-        "email": _normalize_email(email),
+        "email": norm,
         "user_id": user_id,
         "username": username,
         "name": full_name,
@@ -74,6 +80,7 @@ def _append_via_webhook(
         "source": "iloyoubotBot",
         "recorded_at": datetime.now(timezone.utc).isoformat(),
         "telegram_message_id": message_id,
+        "lead_key": lead_key,
     }
     data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(

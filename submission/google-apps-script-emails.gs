@@ -3,31 +3,57 @@
  * Развернуть: Расширения → Apps Script → вставить код → Deploy → New deployment →
  * Type: Web app, Execute as: Me, Who has access: Anyone → скопировать URL в bot/.env
  *   GOOGLE_SHEETS_WEBHOOK_URL=<URL>
+ *
+ * Важно: после изменений — только «New deployment», иначе бот бьёт в старую версию без дедупа.
  */
 const EMAIL_SHEET_GID = 547197439;
 const COL_EMAIL = 2;
+const COL_USER_ID = 3;
+const COL_MSG_ID = 8;
+const LOCK_WAIT_MS = 30000;
+const CACHE_TTL_SEC = 600;
 
 function doPost(e) {
+  const lock = LockService.getScriptLock();
+  var acquired = false;
   try {
+    acquired = lock.tryLock(LOCK_WAIT_MS);
+    if (!acquired) {
+      throw new Error("Server busy; retry");
+    }
+
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sh = ss.getSheetById(EMAIL_SHEET_GID);
     if (!sh) {
       throw new Error("Sheet gid=" + EMAIL_SHEET_GID + " not found");
     }
+
     const body = JSON.parse(e.postData.contents);
     const email = normalizeEmail(body.email);
     if (!email) {
       throw new Error("Missing email");
     }
+
+    const leadKey = buildLeadKey(body);
+    if (leadKey && cacheHasLead(leadKey)) {
+      return jsonOk({ duplicate: true, already_saved: emailAlreadySaved(sh, email) });
+    }
+
     if (emailAlreadySaved(sh, email)) {
+      if (leadKey) {
+        markLeadCached(leadKey);
+      }
       return jsonOk({ already_saved: true });
     }
-    if (isDuplicateLead(sh, body)) {
+
+    if (isDuplicateLead(sh, body, email)) {
+      if (leadKey) {
+        markLeadCached(leadKey);
+      }
       return jsonOk({ duplicate: true });
     }
-    const ts = body.recorded_at
-      ? new Date(body.recorded_at)
-      : new Date();
+
+    const ts = body.recorded_at ? new Date(body.recorded_at) : new Date();
     sh.appendRow([
       Utilities.formatDate(ts, Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm:ss"),
       email,
@@ -38,10 +64,39 @@ function doPost(e) {
       body.source || "iloyoubotBot",
       body.telegram_message_id || "",
     ]);
+
+    if (leadKey) {
+      markLeadCached(leadKey);
+    }
+
     return jsonOk({ saved: true });
   } catch (err) {
     return jsonErr(err);
+  } finally {
+    if (acquired) {
+      lock.releaseLock();
+    }
   }
+}
+
+function buildLeadKey(body) {
+  if (body.lead_key) {
+    return String(body.lead_key);
+  }
+  const uid = String(body.user_id || "");
+  const mid = String(body.telegram_message_id || "");
+  if (uid && mid) {
+    return uid + ":" + mid;
+  }
+  return "";
+}
+
+function cacheHasLead(leadKey) {
+  return CacheService.getScriptCache().get("lead:" + leadKey) === "1";
+}
+
+function markLeadCached(leadKey) {
+  CacheService.getScriptCache().put("lead:" + leadKey, "1", CACHE_TTL_SEC);
 }
 
 function normalizeEmail(email) {
@@ -54,7 +109,9 @@ function normalizeEmail(email) {
 function emailAlreadySaved(sh, email) {
   const target = normalizeEmail(email);
   const lastRow = sh.getLastRow();
-  if (lastRow < 2) return false;
+  if (lastRow < 2) {
+    return false;
+  }
   const values = sh.getRange(2, COL_EMAIL, lastRow, COL_EMAIL).getValues();
   for (let i = 0; i < values.length; i++) {
     if (normalizeEmail(values[i][0]) === target) {
@@ -64,20 +121,40 @@ function emailAlreadySaved(sh, email) {
   return false;
 }
 
-/** Дедуп: тот же Telegram user + message id (два процесса бота). */
-function isDuplicateLead(sh, body) {
+/**
+ * Дедуп: тот же user + message id, или тот же user + email в последних строках
+ * (если колонка telegram_message_id пустая у старых версий).
+ */
+function isDuplicateLead(sh, body, email) {
   const uid = String(body.user_id || "");
   const mid = String(body.telegram_message_id || "");
-  if (!uid || !mid) return false;
+  const targetEmail = normalizeEmail(email);
   const lastRow = sh.getLastRow();
-  if (lastRow < 2) return false;
-  const fromRow = Math.max(2, lastRow - 99);
-  const colMsgId = 8;
-  const colUserId = 3;
-  const values = sh.getRange(fromRow, 1, lastRow, colMsgId).getValues();
+  if (lastRow < 2 || !uid) {
+    return false;
+  }
+
+  const width = Math.max(COL_MSG_ID, sh.getLastColumn());
+  const fromRow = Math.max(2, lastRow - 199);
+  const values = sh.getRange(fromRow, 1, lastRow, width).getValues();
+
   for (let i = values.length - 1; i >= 0; i--) {
     const row = values[i];
-    if (String(row[colUserId - 1]) === uid && String(row[colMsgId - 1]) === mid) {
+    const rowEmail = normalizeEmail(row[COL_EMAIL - 1]);
+    const rowUid = String(row[COL_USER_ID - 1] || "");
+
+    if (rowUid !== uid) {
+      continue;
+    }
+
+    if (mid) {
+      const rowMid = String(row[COL_MSG_ID - 1] || "");
+      if (rowMid && rowMid === mid) {
+        return true;
+      }
+    }
+
+    if (rowEmail === targetEmail) {
       return true;
     }
   }
