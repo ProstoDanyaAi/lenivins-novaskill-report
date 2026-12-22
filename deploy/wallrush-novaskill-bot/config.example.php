@@ -7,5 +7,6 @@ return [
   'webhook_secret' => '',
   'landing_url' => 'https://prostodanyaai.github.io/lenivins-novaskill-report/',
   'google_sheets_webhook_url' => '',
+  'telegram_proxy_secret' => '',
   'bot_username' => 'iloyoubotBot',
 ];

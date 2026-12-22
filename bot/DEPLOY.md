@@ -26,6 +26,8 @@ python3 scripts/test-bot-wallrush.py
 - Один активный webhook на токен — не держите параллельно Render и wallrush на том же боте.
 - `WEBHOOK_SECRET` в `bot/.env` должен совпадать с серверным `config.php` (при первом деплое сгенерирован — можно дописать в `.env`).
 - Дедуп: файл `data/dedupe.json` на хостинге + Apps Script с `LockService` (см. `submission/google-apps-script-emails.gs`).
+- **InfinityFree не открывает `api.telegram.org`** — ответы боту идут через **прокси в Apps Script** (`novaskill_telegram` в `google-apps-script-emails.gs`). Секрет: `TELEGRAM_PROXY_SECRET` в `bot/.env` = `TELEGRAM_PROXY_SECRET` в `.gs` (`python3 scripts/sync-telegram-proxy-secret.py`).
+- URL `GOOGLE_SHEETS_WEBHOOK_URL` должен отвечать **не 404** (Deploy → **New deployment** в таблице, затем обновить `.env` и заново `deploy-bot-wallrush.py`).
 
 ## Альтернатива: Render (бесплатный тариф)
 

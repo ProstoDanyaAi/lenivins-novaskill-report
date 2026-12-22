@@ -74,22 +74,87 @@ function ns_dedupe_save(array $data): void
     );
 }
 
-function ns_seen_update(int $updateId): bool
+function ns_update_already_handled(int $updateId): bool
 {
     $lock = ns_flock_exclusive();
     try {
         $data = ns_dedupe_load();
-        $id = (string) $updateId;
-        if (in_array($id, $data['updates'], true)) {
-            return true;
-        }
-        $data['updates'][] = $id;
-        ns_dedupe_save($data);
-        return false;
+        return in_array((string) $updateId, $data['updates'], true);
     } finally {
         flock($lock, LOCK_UN);
         fclose($lock);
     }
+}
+
+function ns_mark_update_handled(int $updateId): void
+{
+    if ($updateId <= 0) {
+        return;
+    }
+    $lock = ns_flock_exclusive();
+    try {
+        $data = ns_dedupe_load();
+        $id = (string) $updateId;
+        if (!in_array($id, $data['updates'], true)) {
+            $data['updates'][] = $id;
+            ns_dedupe_save($data);
+        }
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+function ns_http_post(string $url, string $body, int $timeout = 25): string
+{
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        if ($ch === false) {
+            throw new RuntimeException('curl_init failed');
+        }
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $body,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => $timeout,
+        ]);
+        $raw = curl_exec($ch);
+        $err = curl_error($ch);
+        curl_close($ch);
+        if ($raw === false) {
+            throw new RuntimeException('HTTP request failed: ' . $err);
+        }
+        return (string) $raw;
+    }
+
+    $ctx = stream_context_create([
+        'http' => [
+            'method' => 'POST',
+            'header' => "Content-Type: application/json\r\n",
+            'content' => $body,
+            'timeout' => $timeout,
+            'ignore_errors' => true,
+        ],
+    ]);
+    $raw = file_get_contents($url, false, $ctx);
+    if ($raw === false) {
+        throw new RuntimeException('HTTP request failed (allow_url_fopen?)');
+    }
+    return (string) $raw;
+}
+
+/** @return array<string, mixed> */
+function ns_http_json_post(string $url, array $payload): array
+{
+    $body = json_encode($payload, JSON_UNESCAPED_UNICODE);
+    $raw = ns_http_post($url, $body);
+    $parsed = json_decode($raw, true);
+    if (!is_array($parsed)) {
+        throw new RuntimeException('Invalid JSON response');
+    }
+    return $parsed;
 }
 
 function ns_lead_already_processed(int $userId, int $messageId): bool
@@ -136,24 +201,25 @@ function ns_telegram_api(string $method, array $payload): array
     if ($token === '') {
         throw new RuntimeException('TELEGRAM_BOT_TOKEN missing');
     }
-    $url = 'https://api.telegram.org/bot' . $token . '/' . $method;
-    $body = json_encode($payload, JSON_UNESCAPED_UNICODE);
-    $ctx = stream_context_create([
-        'http' => [
-            'method' => 'POST',
-            'header' => "Content-Type: application/json\r\n",
-            'content' => $body,
-            'timeout' => 25,
-            'ignore_errors' => true,
-        ],
-    ]);
-    $raw = file_get_contents($url, false, $ctx);
-    if ($raw === false) {
-        throw new RuntimeException('Telegram API request failed');
+    $proxyUrl = trim((string) ($cfg['google_sheets_webhook_url'] ?? ''));
+    $proxySecret = trim((string) ($cfg['telegram_proxy_secret'] ?? ''));
+
+    if ($proxyUrl !== '' && $proxySecret !== '') {
+        $parsed = ns_http_json_post($proxyUrl, [
+            'novaskill_telegram' => true,
+            'proxy_secret' => $proxySecret,
+            'bot_token' => $token,
+            'method' => $method,
+            'payload' => $payload,
+        ]);
+    } else {
+        $url = 'https://api.telegram.org/bot' . $token . '/' . $method;
+        $parsed = ns_http_json_post($url, $payload);
     }
-    $parsed = json_decode($raw, true);
-    if (!is_array($parsed)) {
-        throw new RuntimeException('Telegram API invalid JSON');
+
+    if (($parsed['ok'] ?? false) !== true) {
+        $desc = (string) ($parsed['description'] ?? 'unknown');
+        throw new RuntimeException('Telegram API error: ' . $desc);
     }
     return $parsed;
 }
@@ -195,20 +261,7 @@ function ns_append_email_lead(
         'telegram_message_id' => $messageId,
         'lead_key' => $leadKey,
     ];
-    $body = json_encode($payload, JSON_UNESCAPED_UNICODE);
-    $ctx = stream_context_create([
-        'http' => [
-            'method' => 'POST',
-            'header' => "Content-Type: application/json\r\n",
-            'content' => $body,
-            'timeout' => 25,
-            'ignore_errors' => true,
-        ],
-    ]);
-    $raw = file_get_contents($url, false, $ctx);
-    if ($raw === false) {
-        throw new RuntimeException('Sheets webhook failed');
-    }
+    $raw = ns_http_post($url, json_encode($payload, JSON_UNESCAPED_UNICODE));
     $parsed = json_decode($raw, true);
     if (!is_array($parsed)) {
         return ['saved' => true, 'already_saved' => false];
@@ -241,7 +294,7 @@ function ns_faq_answer(string $text, string $landingUrl): ?string
 function ns_handle_update(array $update): void
 {
     $updateId = (int) ($update['update_id'] ?? 0);
-    if ($updateId > 0 && ns_seen_update($updateId)) {
+    if ($updateId > 0 && ns_update_already_handled($updateId)) {
         return;
     }
 
@@ -263,6 +316,8 @@ function ns_handle_update(array $update): void
         return;
     }
 
+    $completed = false;
+    try {
     if (str_starts_with($text, '/start')) {
         ns_reply(
             $chatId,
@@ -271,6 +326,7 @@ function ns_handle_update(array $update): void
             . "Оставить почту для связи — просто отправь сообщение с email.\n"
             . 'Лендинг: ' . $landing
         );
+        $completed = true;
         return;
     }
 
@@ -292,6 +348,7 @@ function ns_handle_update(array $update): void
 
         if ($userId !== null && $msgId > 0 && ns_lead_already_processed($userId, $msgId)) {
             ns_reply($chatId, "Почта {$email} уже обработана (дубликат запроса).");
+            $completed = true;
             return;
         }
 
@@ -320,12 +377,14 @@ function ns_handle_update(array $update): void
                 . 'или напишите автору в Telegram.'
             );
         }
+        $completed = true;
         return;
     }
 
     $faq = ns_faq_answer($text, $landing);
     if ($faq !== null) {
         ns_reply($chatId, $faq);
+        $completed = true;
         return;
     }
 
@@ -334,4 +393,10 @@ function ns_handle_update(array $update): void
         'Не уверен в вопросе. Попробуй: «сколько штата», «воронка», «аутсорс», '
         . '«ссылка на отчёт» — или отправь email одним сообщением.'
     );
+    $completed = true;
+    } finally {
+        if ($completed && $updateId > 0) {
+            ns_mark_update_handled($updateId);
+        }
+    }
 }

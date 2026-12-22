@@ -83,6 +83,7 @@ def main() -> None:
         raise SystemExit(f"Wallrush deploy script not found: {DEPLOY_FTP}")
 
     secret = env.get("WEBHOOK_SECRET", "").strip() or secrets.token_hex(16)
+    proxy_secret = env.get("TELEGRAM_PROXY_SECRET", "").strip() or secrets.token_hex(16)
     if "WEBHOOK_SECRET" not in env or not env.get("WEBHOOK_SECRET", "").strip():
         print("hint: add WEBHOOK_SECRET to bot/.env to keep stable across redeploys")
 
@@ -95,6 +96,7 @@ def main() -> None:
                 "webhook_secret": secret,
                 "landing_url": landing,
                 "google_sheets_webhook_url": sheets,
+                "telegram_proxy_secret": proxy_secret,
                 "bot_username": "iloyoubotBot",
             }
         ),

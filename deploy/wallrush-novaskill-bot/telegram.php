@@ -51,15 +51,16 @@ if (!is_array($update)) {
     exit;
 }
 
-http_response_code(200);
-header('Content-Type: application/json');
-echo '{"ok":true}';
-if (function_exists('fastcgi_finish_request')) {
-    fastcgi_finish_request();
-}
-
 try {
     ns_handle_update($update);
 } catch (Throwable $e) {
     error_log('novaskill bot: ' . $e->getMessage());
+    http_response_code(500);
+    header('Content-Type: application/json');
+    echo json_encode(['ok' => false], JSON_UNESCAPED_UNICODE);
+    exit;
 }
+
+http_response_code(200);
+header('Content-Type: application/json');
+echo '{"ok":true}';

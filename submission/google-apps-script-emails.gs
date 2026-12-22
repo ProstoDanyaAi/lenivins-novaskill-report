@@ -12,8 +12,15 @@ const COL_USER_ID = 3;
 const COL_MSG_ID = 8;
 const LOCK_WAIT_MS = 30000;
 const CACHE_TTL_SEC = 600;
+/** Совпадает с TELEGRAM_PROXY_SECRET в bot/.env и config.php на wallrush */
+const TELEGRAM_PROXY_SECRET = "CHANGE_ME";
 
 function doPost(e) {
+  const body = JSON.parse(e.postData.contents);
+  if (body.novaskill_telegram === true) {
+    return telegramProxy_(body);
+  }
+
   const lock = LockService.getScriptLock();
   var acquired = false;
   try {
@@ -28,7 +35,6 @@ function doPost(e) {
       throw new Error("Sheet gid=" + EMAIL_SHEET_GID + " not found");
     }
 
-    const body = JSON.parse(e.postData.contents);
     const email = normalizeEmail(body.email);
     if (!email) {
       throw new Error("Missing email");
@@ -159,6 +165,30 @@ function isDuplicateLead(sh, body, email) {
     }
   }
   return false;
+}
+
+/** Прокси к api.telegram.org (InfinityFree блокирует прямой доступ). */
+function telegramProxy_(body) {
+  if (String(body.proxy_secret || "") !== TELEGRAM_PROXY_SECRET) {
+    return jsonErr(new Error("Forbidden"));
+  }
+  const token = String(body.bot_token || "");
+  const method = String(body.method || "");
+  if (!token || !method) {
+    return jsonErr(new Error("Missing bot_token or method"));
+  }
+  const resp = UrlFetchApp.fetch(
+    "https://api.telegram.org/bot" + token + "/" + method,
+    {
+      method: "post",
+      contentType: "application/json",
+      payload: JSON.stringify(body.payload || {}),
+      muteHttpExceptions: true,
+    }
+  );
+  return ContentService.createTextOutput(resp.getContentText()).setMimeType(
+    ContentService.MimeType.JSON
+  );
 }
 
 function jsonOk(extra) {
