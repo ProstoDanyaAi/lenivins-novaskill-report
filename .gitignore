@@ -1,5 +1,6 @@
 .env
 bot/.env
+bot/.bot.lock
 bot/.venv
 __pycache__/
 .DS_Store

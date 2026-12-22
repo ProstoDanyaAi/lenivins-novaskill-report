@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import fcntl
 import logging
 import os
 import re
@@ -24,6 +25,9 @@ EMAIL_RE = re.compile(
     r"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}",
     re.IGNORECASE,
 )
+
+_SEEN_UPDATE_IDS: set[int] = set()
+_MAX_SEEN_UPDATES = 10_000
 
 FAQ = [
     (
@@ -62,6 +66,10 @@ def _telegram_user(update: Update) -> tuple[int | None, str | None, str | None]:
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if _dedupe_update(update):
+        return
+    if not update.message:
+        return
     await update.message.reply_text(
         "Привет! Я бот к отчёту NovaSkill (тестовое LENIVINS.AI).\n\n"
         "Спроси про штат, воронку, аутсорс или напиши «отчёт» за ссылкой.\n"
@@ -70,23 +78,45 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     )
 
 
+def _dedupe_update(update: Update) -> bool:
+    """Return True if this update was already handled (duplicate delivery)."""
+    uid = update.update_id
+    if uid in _SEEN_UPDATE_IDS:
+        logger.info("Skip duplicate update_id=%s", uid)
+        return True
+    _SEEN_UPDATE_IDS.add(uid)
+    if len(_SEEN_UPDATE_IDS) > _MAX_SEEN_UPDATES:
+        _SEEN_UPDATE_IDS.clear()
+    return False
+
+
 async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if _dedupe_update(update):
+        return
+    if not update.message:
+        return
     text = update.message.text or ""
     email = _extract_email(text)
     if email:
         user_id, username, full_name = _telegram_user(update)
         try:
             if sheets_configured():
-                append_email_lead(
+                result = append_email_lead(
                     email,
                     user_id=user_id,
                     username=username,
                     full_name=full_name,
                     message=text,
+                    message_id=update.message.message_id,
                 )
-                await update.message.reply_text(
-                    f"Спасибо! Почта {email} сохранена — свяжемся при необходимости."
-                )
+                if result.already_saved:
+                    await update.message.reply_text(
+                        f"Почта {email} уже есть в базе — повторно не сохраняли."
+                    )
+                else:
+                    await update.message.reply_text(
+                        f"Спасибо! Почта {email} сохранена — свяжемся при необходимости."
+                    )
             else:
                 logger.warning("Sheets not configured; email not persisted: %s", email)
                 await update.message.reply_text(
@@ -125,15 +155,72 @@ def _load_env_file() -> None:
                 os.environ[key] = val
 
 
+def _public_webhook_base() -> str | None:
+    explicit = os.environ.get("WEBHOOK_URL", "").strip().rstrip("/")
+    if explicit:
+        return explicit
+    render_url = os.environ.get("RENDER_EXTERNAL_URL", "").strip().rstrip("/")
+    if render_url:
+        return render_url
+    return None
+
+
+def _acquire_single_instance_lock() -> None:
+    lock_path = os.path.join(os.path.dirname(__file__), ".bot.lock")
+    lock_file = open(lock_path, "w", encoding="utf-8")
+    try:
+        fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError as exc:
+        raise SystemExit(
+            "Уже запущен другой экземпляр бота (bot/.bot.lock). "
+            "Остановите лишние процессы python main.py."
+        ) from exc
+    # keep fd open for process lifetime
+    main._lock_file = lock_file  # type: ignore[attr-defined]
+
+
 def main() -> None:
     _load_env_file()
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
     if not token:
         raise SystemExit("Задайте TELEGRAM_BOT_TOKEN в окружении")
-    app = Application.builder().token(token).build()
+
+    webhook_base = _public_webhook_base()
+    if webhook_base:
+        logger.info("Mode: webhook (%s)", webhook_base)
+    else:
+        _acquire_single_instance_lock()
+        logger.info("Mode: polling (local)")
+
+    logger.info(
+        "NovaSkill bot starting (email→sheets=%s, landing=%s)",
+        "on" if sheets_configured() else "off",
+        LANDING_URL,
+    )
+    app = (
+        Application.builder()
+        .token(token)
+        .concurrent_updates(False)
+        .build()
+    )
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
-    app.run_polling(allowed_updates=Update.ALL_TYPES)
+
+    if webhook_base:
+        path = os.environ.get("WEBHOOK_PATH", "telegram").strip().strip("/") or "telegram"
+        port = int(os.environ.get("PORT", "8080"))
+        secret = os.environ.get("WEBHOOK_SECRET", "").strip() or None
+        webhook_url = f"{webhook_base}/{path}"
+        app.run_webhook(
+            listen="0.0.0.0",
+            port=port,
+            url_path=path,
+            webhook_url=webhook_url,
+            secret_token=secret,
+            drop_pending_updates=True,
+        )
+    else:
+        app.run_polling(allowed_updates=Update.ALL_TYPES, drop_pending_updates=True)
 
 
 if __name__ == "__main__":

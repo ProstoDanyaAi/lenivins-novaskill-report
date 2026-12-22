@@ -22,12 +22,18 @@ cd web && pnpm build && cp -r dist/* ..
 
 ## Telegram-бот
 
+- **Лендинг (Pages):** https://prostodanyaai.github.io/lenivins-novaskill-report/
+- **Бот в Telegram:** https://t.me/iloyoubotBot (работает на сервере, не на Pages)
+
+**Локально** (пока включён ваш ПК):
+
 ```bash
-cd bot && source .venv/bin/activate   # или создайте venv
+cd bot && source .venv/bin/activate
 pip install -r requirements.txt
-# токен только в bot/.env (не в git)
 python main.py
 ```
+
+**24/7 без локального ПК:** см. [`bot/DEPLOY.md`](bot/DEPLOY.md) (Render + `render.yaml`, webhook).
 
 ### Email → Google Таблица
 
