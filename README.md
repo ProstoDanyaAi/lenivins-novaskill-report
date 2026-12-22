@@ -24,9 +24,25 @@ cd web && pnpm build && cp -r dist/* ..
 
 ```bash
 cd bot && source .venv/bin/activate   # или создайте venv
+pip install -r requirements.txt
 # токен только в bot/.env (не в git)
 python main.py
 ```
+
+### Email → Google Таблица
+
+Лист: [gid=547197439](https://docs.google.com/spreadsheets/d/1pPMyMnzsp8gEB3ZCvucgCr4PUE2UQ9dApWPoqdilIy0/edit?gid=547197439).
+
+Рекомендуемые заголовки в первой строке: `Дата`, `Email`, `Telegram ID`, `Username`, `Имя`, `Сообщение`, `Источник`.
+
+**Быстрая настройка (Apps Script):**
+
+1. В таблице: **Расширения → Apps Script** → вставьте код из `submission/google-apps-script-emails.gs`.
+2. **Развернуть** → веб-приложение → выполнять от вашего имени → доступ «Все».
+3. URL веб-приложения в `bot/.env` как `GOOGLE_SHEETS_WEBHOOK_URL=...`
+4. Перезапустить бота. Любое сообщение с email сохраняется в лист сразу.
+
+Альтернатива: service account — см. `bot/.env.example`.
 
 ## Краткий вывод для сдачи
 

@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/chart"
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -81,6 +82,7 @@ export function ReportDashboard() {
   const [period, setPeriod] = useState<PeriodId>("august")
   const [funnelType, setFunnelType] = useState<"warm" | "hot">("warm")
   const [managers, setManagers] = useState(OUTSOURCE_TEAM.managersPerShiftAvg)
+  const [recoOpen, setRecoOpen] = useState(false)
 
   const p = PERIODS[period]
   const staff = calcStaff()
@@ -120,36 +122,38 @@ export function ReportDashboard() {
               <span className="text-foreground font-medium">30–40 секунд</span>.
             </p>
           </div>
-          <Dialog>
+          <Dialog open={recoOpen} onOpenChange={setRecoOpen}>
             <DialogTrigger render={<Button variant="default" className="shrink-0" />}>
               Показать рекомендацию
             </DialogTrigger>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-              <DialogHeader>
+            <DialogContent className="max-h-[90vh] gap-0 overflow-y-auto px-6 py-6 sm:max-w-lg">
+              <DialogHeader className="px-0">
                 <DialogTitle>{reco.title}</DialogTitle>
-                <DialogDescription>{reco.scenarioNote}</DialogDescription>
+                <DialogDescription className="text-pretty">
+                  {reco.scenarioNote}
+                </DialogDescription>
               </DialogHeader>
-              <div className="flex flex-col gap-3 text-sm">
+              <div className="flex flex-col gap-3 px-0 py-4 text-sm">
                 <p className="text-muted-foreground font-medium">Почему</p>
-                <ul className="flex flex-col gap-2">
+                <ul className="flex flex-col gap-2 pl-1">
                   {reco.bullets.map((b) => (
-                    <li key={b} className="list-disc pl-4">
+                    <li key={b} className="ml-4 list-disc pl-1">
                       {b}
                     </li>
                   ))}
                 </ul>
                 <Separator />
                 <p className="text-muted-foreground font-medium">Как внедрять</p>
-                <ol className="flex flex-col gap-2">
+                <ol className="flex flex-col gap-2 pl-1">
                   {reco.plan.map((step) => (
-                    <li key={step} className="list-decimal pl-4">
+                    <li key={step} className="ml-4 list-decimal pl-1">
                       {step}
                     </li>
                   ))}
                 </ol>
               </div>
-              <DialogFooter>
-                <DialogTrigger render={<Button />}>Понятно</DialogTrigger>
+              <DialogFooter className="mt-2 px-0 sm:justify-end">
+                <DialogClose render={<Button type="button" />}>Понятно</DialogClose>
               </DialogFooter>
             </DialogContent>
           </Dialog>

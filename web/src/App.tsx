@@ -1,4 +1,3 @@
-import { AuditChecklistSection } from "@/components/audit-checklist-section"
 import { ChatSheet } from "@/components/chat-sheet"
 import { ReportDashboard } from "@/components/report-dashboard"
 import { ScrollToTop } from "@/components/scroll-to-top"
@@ -22,7 +21,6 @@ export default function App() {
         К содержанию
       </a>
       <ReportDashboard />
-      <AuditChecklistSection />
       <footer className="text-muted-foreground mx-auto flex max-w-[min(1280px,100%-1.5rem)] flex-col items-center gap-2 px-3 pb-28 pt-4 text-center text-xs sm:px-6">
         <Separator className="max-w-md" />
         <p>Тестовое LENIVINS.AI · Product Builder · NovaSkill демо-отчёт</p>
@@ -43,13 +41,6 @@ export default function App() {
           </a>
         </p>
         <p>
-          <a
-            href="#audit"
-            className="text-primary font-medium underline-offset-4 hover:underline"
-          >
-            Чек-лист аудита
-          </a>
-          {" · "}
           <Dialog>
             <DialogTrigger
               render={
