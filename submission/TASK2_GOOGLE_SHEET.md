@@ -38,3 +38,14 @@ https://docs.google.com/spreadsheets/d/1pPMyMnzsp8gEB3ZCvucgCr4PUE2UQ9dApWPoqdil
 ## Сценарий проверки бота
 
 `/start` → спросить «сколько штата» → «воронка» → «аутсорс».
+
+## Быстро заполнить пустую таблицу (1 минута)
+
+1. Откройте таблицу под своим Google-аккаунтом.
+2. **Файл → Импортировать → вкладка «Загрузка»** → выберите файл из репозитория:  
+   `submission/sheet-lenivins.csv` (все поля уже заполнены).
+3. В диалоге импорта: **«Заменить текущий лист»** (или «Заменить данные») → **Импортировать данные**.
+4. При желании переименуйте вкладку в **«Сдача тестового»**.
+
+Актуальный CSV всегда в GitHub:  
+https://github.com/ProstoDanyaAi/lenivins-novaskill-report/blob/main/submission/sheet-lenivins.csv
