@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NovaSkill — отчёт: свой отдел продаж?</title>
+    <meta
+      name="description"
+      content="Интерактивный отчёт для решения о переходе с аутсорс-продаж на собственный отдел NovaSkill."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">К содержанию</a>
+    <header class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">NovaSkill · EdTech · июнь–август 2024</p>
+        <h1>Свой отдел продаж вместо аутсорса?</h1>
+        <p class="lead">
+          Компактный интерактивный отчёт для коммерческого директора: поток, скорость,
+          воронка и расчёт штата. Решение читается за <strong>30–40 секунд</strong>.
+        </p>
+        <div class="verdict card" id="verdict">
+          <span class="verdict-label">Предварительный вывод</span>
+          <p>
+            <strong>Переход на гибридную модель</strong> (своё ядро + аутсорс на пики):
+            поток растёт, 64% лидов вечером, медиана первого касания — 8 ч 40 мин.
+          </p>
+          <button type="button" class="btn btn-primary" id="show-reco">Показать рекомендацию</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="layout">
+      <section class="block card" aria-labelledby="kpi-title">
+        <div class="block-head">
+          <h2 id="kpi-title">Динамика потока</h2>
+          <div class="seg" role="tablist" aria-label="Период">
+            <button type="button" class="seg-btn" data-period="june">Июнь</button>
+            <button type="button" class="seg-btn" data-period="july">Июль</button>
+            <button type="button" class="seg-btn active" data-period="august">Август</button>
+          </div>
+        </div>
+        <p class="sub">Период: <span id="period-label">Август</span></p>
+        <div class="kpi-grid">
+          <article class="kpi">
+            <span class="kpi-val" id="kpi-warm">176</span>
+            <span class="kpi-name">тёплых контактов / день</span>
+          </article>
+          <article class="kpi">
+            <span class="kpi-val accent" id="kpi-hot">18</span>
+            <span class="kpi-name">горячих заявок / день</span>
+          </article>
+          <article class="kpi">
+            <span class="kpi-val" id="kpi-launch">420</span>
+            <span class="kpi-name">контактов в день эфира (средн.)</span>
+          </article>
+          <article class="kpi">
+            <span class="kpi-val" id="kpi-peak">690</span>
+            <span class="kpi-name">пик контактов за сутки</span>
+          </article>
+        </div>
+        <p class="growth">Рост тёплого потока к июню: <strong id="kpi-growth">+91%</strong></p>
+        <canvas id="trend-chart" height="160" aria-label="График роста контактов по месяцам"></canvas>
+        <p class="chart-legend"><span class="dot warm"></span> тёплые <span class="dot hot"></span> горячие</p>
+      </section>
+
+      <section class="block card" aria-labelledby="timing-title">
+        <h2 id="timing-title">Когда приходит поток</h2>
+        <div class="stat-row">
+          <div>
+            <span class="big">64%</span>
+            <span>контактов с 18:30 до 22:30</span>
+          </div>
+          <div>
+            <span class="big">7/7</span>
+            <span>обработка заявок без выходных</span>
+          </div>
+          <div>
+            <span class="big">2 дня</span>
+            <span>типичный пик нагрузки после эфира</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="block card" aria-labelledby="speed-title">
+        <h2 id="speed-title">Скорость аутсорса сегодня</h2>
+        <div class="stat-row three">
+          <div>
+            <span class="big warn">8 ч 40 м</span>
+            <span>медиана первого касания</span>
+          </div>
+          <div>
+            <span class="big warn">6%</span>
+            <span>ответ за 15 минут</span>
+          </div>
+          <div>
+            <span class="big">34%</span>
+            <span>ответ за 3 рабочих часа</span>
+          </div>
+        </div>
+        <p class="note">
+          65% входящих сначала обрабатывает только автоматика; менеджер подключается позже или не
+          подключается.
+        </p>
+      </section>
+
+      <section class="block card" aria-labelledby="funnel-title">
+        <div class="block-head">
+          <h2 id="funnel-title">Воронка продаж</h2>
+          <div class="seg" role="tablist" aria-label="Тип воронки">
+            <button type="button" class="seg-btn active" data-funnel="warm">Тёплые</button>
+            <button type="button" class="seg-btn" data-funnel="hot">Горячие</button>
+          </div>
+        </div>
+        <p class="sub">Из 100 <span id="funnel-type-label">тёплых контактов</span></p>
+        <div id="funnel-steps" class="funnel"></div>
+        <p class="funnel-footer">До полной оплаты за 14 дней: <strong id="funnel-paid">7</strong> из 100</p>
+      </section>
+
+      <section class="block card" aria-labelledby="scenario-title">
+        <h2 id="scenario-title">Сценарий нагрузки на смену</h2>
+        <p class="sub">
+          Менеджеров на смене: <strong id="scenario-managers">9,2</strong> · полезных часов на человека:
+          <strong id="scenario-hours">5,2 ч</strong>
+        </p>
+        <label class="sr-only" for="managers-slider">Менеджеров на смене</label>
+        <input
+          type="range"
+          id="managers-slider"
+          min="4"
+          max="14"
+          step="0.1"
+          value="9.2"
+        />
+        <div class="meter-wrap">
+          <div class="meter" id="scenario-meter" data-status="balance"></div>
+        </div>
+        <p>
+          Статус: <span class="status-badge" id="scenario-status" data-status="balance">Баланс</span>
+        </p>
+        <p class="muted" id="scenario-detail"></p>
+        <p class="note">
+          Норма из ТЗ: 48 полезных часов в сутки при 7 ч на менеджера → ~7 человек на смене. Сейчас
+          аутсорс в среднем <strong>9,2</strong>, но скорость касания низкая.
+        </p>
+      </section>
+
+      <section class="block card" aria-labelledby="staff-title">
+        <h2 id="staff-title">Расчёт собственного штата</h2>
+        <ul class="staff-list">
+          <li><span>На смене (расчёт)</span> <strong id="staff-per-shift">7</strong></li>
+          <li><span>Штат 5/2, база</span> <strong id="staff-52">10</strong></li>
+          <li><span>С резервом ~18%</span> <strong id="staff-reserve">12</strong></li>
+          <li><span>С учётом пиков эфира</span> <strong id="staff-peak">14</strong></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Тестовое задание LENIVINS.AI · Product Builder · данные условные</p>
+    </footer>
+
+    <dialog id="reco-dialog" class="modal" aria-labelledby="modal-title">
+      <form method="dialog" class="modal-inner">
+        <button type="button" class="modal-x" id="modal-close" aria-label="Закрыть">×</button>
+        <h2 id="modal-title"></h2>
+        <h3>Почему</h3>
+        <ul id="modal-bullets"></ul>
+        <h3>Как внедрять</h3>
+        <ol id="modal-plan"></ol>
+        <p class="note" id="modal-note"></p>
+        <button type="submit" class="btn btn-primary">Понятно</button>
+      </form>
+    </dialog>
+
+    <div class="chat-widget" id="chat-widget" aria-label="Чат-бот отчёта">
+      <button type="button" class="chat-toggle" id="chat-widget-toggle" aria-expanded="false">
+        Чат-бот
+      </button>
+      <div class="chat-panel">
+        <p class="chat-title">NovaSkill · короткие ответы по отчёту</p>
+        <div class="chat-log" id="chat-log">
+          <div class="chat-msg bot">
+            Привет! Спроси про штат, воронку, вечерний поток или аутсорс.
+          </div>
+        </div>
+        <form id="chat-form" class="chat-form">
+          <input type="text" id="chat-input" placeholder="Ваш вопрос…" autocomplete="off" />
+          <button type="submit" class="btn btn-primary">Отправить</button>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
